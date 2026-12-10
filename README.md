@@ -24,18 +24,22 @@ The unit is a reference, not a repository or a task.
 - Population Silver: 382 directly judged references, selected by pre-evidence
   random rank within open/completed task strata. No class quotas or tabular
   extrapolation were used.
-- Weighted model-assigned estimates: expected creation 34.3%, expected move/removal 18.6%,
+- Weighted model-assigned estimates: creation requested 34.3%, move/replacement/removal requested 18.6%,
   non-file 18.8%, external repository 8.4%, inaccessible/invalid 13.1%,
-  confirmed problematic absence 3.4%, and confirmed existence after path
+  presumed pre-existing file absent 3.4%, and confirmed existence after path
   resolution 3.4%. Approximate sampling intervals and counts are in the
-  `results/population_382_agentic/report.md`.
-- Distribution analysis: expected lifecycle change accounts for 52.9% of
-  weighted model labels, and scope or non-file references for 27.2%. Creation
-  is the most frequent model label; non-file and move/removal have similar
-  shares. Open-task references receive creation labels more often than
-  completed-task references (49.2% versus 26.6%). The comparisons are
-  exploratory and describe model labels, not human-confirmed prevalence or
-  task transitions.
+  `results/population_382_agentic/REPORT.md`.
+- Distribution analysis: creation and other lifecycle-change requests account
+  for 52.9% of weighted model labels, and scope or non-file references for
+  27.2%. These are interpretations of task wording and repository evidence,
+  not claims that the tasks were completed. The original comparison by the
+  SpecMine `task_done` field is retained in the result files.
+- Post hoc exact-commit checkbox analysis: among 131 creation-request labels,
+  70 have an unchecked task at the anchor (18.4% weighted frame share), 47
+  have a checked task (12.3%), and 14 have an unverified checkbox (3.7%).
+  Across all 382 cases, 203 are checked, 95 unchecked, and 84 unknown; the
+  source `task_done` disagrees with the anchor checkbox in 33 of 298
+  verifiable cases. The LLM labels and original estimates are unchanged.
 
 The approximately five-percentage-point design margin concerns the overall
 proportion under reference-level sampling. It does not include model
@@ -47,6 +51,7 @@ support a reliable performance or subgroup claim.
 
 - `paper/main.tex` and `paper/README.md`
 - `validation/study_protocol.md`
+- `validation/checkbox_at_anchor_analysis.md`
 - `validation/reproduction_guide.md`
 - `paper/figures/decision_flow_compact.png`,
   `paper/figures/decision_flow_compact.svg`, and
@@ -54,13 +59,17 @@ support a reliable performance or subgroup claim.
 - `validation/protocol_amendment.json`
 - `data/specpath_gold_human_90.csv` and
   `data/specpath_gold_human_90_manifest.json`
+- `data/interim/validation_final_90_en.csv` (redacted 90-case agent input)
 - `validation/classification_examples.md`
 - `data/population_sample_382/`
+- `data/population_sample_382/specpath_checkbox_at_anchor_382.csv`
 - `results/population_382_agentic/`
 - `src/verify_population_sample_382.py`,
   `src/run_openai_sol_population_382_agentic.py`, and
   `src/analyze_population_382_agentic.py`, and
-  `src/analyze_gold_comparison.py`
+  `src/analyze_gold_comparison.py`,
+  `src/extract_anchor_checkboxes_382.py`, and
+  `src/analyze_anchor_checkboxes_382.py`
 
 This working tree retains the final LLM-judge measurement run and the
 probability-sample analysis. Historical technical filenames preserve run
@@ -83,6 +92,8 @@ and the frozen uv.lock. Recreate the disposable local environment and run:
     uv sync --frozen
     uv run --frozen python src/verify_population_sample_382.py
     uv run --frozen python src/analyze_population_382_agentic.py
+    uv run --frozen python src/extract_anchor_checkboxes_382.py
+    uv run --frozen python src/analyze_anchor_checkboxes_382.py
 
 The first command checks the released sample's integrity, ranks, and weights;
 it does not redraw the sample from the upstream SpecMine frame. The second
