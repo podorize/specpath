@@ -1,0 +1,311 @@
+{
+  "design": "post_hoc_descriptive_exact_anchor_checkbox_analysis",
+  "sample_n": 382,
+  "population_n": 51979,
+  "original_agent_labels_and_weights_changed": false,
+  "checkbox_counts": {
+    "unchecked": 95,
+    "checked": 203,
+    "unknown": 84
+  },
+  "assessment_reason_counts": {
+    "direct_checkbox": 281,
+    "same_block_continuation": 17,
+    "multiple_or_unlinked_occurrences": 9,
+    "anchor_unavailable": 32,
+    "no_linked_checkbox": 24,
+    "occurrence_not_in_trace": 17,
+    "artifact_not_found_at_anchor": 2
+  },
+  "task_done_specmine_vs_anchor_checkbox": [
+    {
+      "task_done_specmine": "0",
+      "checkbox_at_anchor": "checked",
+      "sample_n": 10
+    },
+    {
+      "task_done_specmine": "0",
+      "checkbox_at_anchor": "unchecked",
+      "sample_n": 72
+    },
+    {
+      "task_done_specmine": "0",
+      "checkbox_at_anchor": "unknown",
+      "sample_n": 48
+    },
+    {
+      "task_done_specmine": "1",
+      "checkbox_at_anchor": "checked",
+      "sample_n": 193
+    },
+    {
+      "task_done_specmine": "1",
+      "checkbox_at_anchor": "unchecked",
+      "sample_n": 23
+    },
+    {
+      "task_done_specmine": "1",
+      "checkbox_at_anchor": "unknown",
+      "sample_n": 36
+    }
+  ],
+  "mismatch_among_verifiable": {
+    "n": 33,
+    "denominator": 298,
+    "case_ids": [
+      "P0001",
+      "P0004",
+      "P0014",
+      "P0015",
+      "P0018",
+      "P0021",
+      "P0025",
+      "P0029",
+      "P0036",
+      "P0044",
+      "P0050",
+      "P0070",
+      "P0078",
+      "P0081",
+      "P0154",
+      "P0169",
+      "P0177",
+      "P0185",
+      "P0190",
+      "P0192",
+      "P0227",
+      "P0238",
+      "P0242",
+      "P0252",
+      "P0262",
+      "P0284",
+      "P0287",
+      "P0289",
+      "P0296",
+      "P0297",
+      "P0332",
+      "P0355",
+      "P0360"
+    ]
+  },
+  "class_by_checkbox": [
+    {
+      "agent_label_original": "expected_absence_create",
+      "display_label": "Creation requested",
+      "checkbox_at_anchor": "checked",
+      "sample_n": 47,
+      "weighted_frame_percent": 12.281127268429833,
+      "weighted_within_class_percent": 35.783590521542585
+    },
+    {
+      "agent_label_original": "expected_absence_create",
+      "display_label": "Creation requested",
+      "checkbox_at_anchor": "unchecked",
+      "sample_n": 70,
+      "weighted_frame_percent": 18.362902896753106,
+      "weighted_within_class_percent": 53.504094834469676
+    },
+    {
+      "agent_label_original": "expected_absence_create",
+      "display_label": "Creation requested",
+      "checkbox_at_anchor": "unknown",
+      "sample_n": 14,
+      "weighted_frame_percent": 3.676525959659533,
+      "weighted_within_class_percent": 10.712314643987746
+    },
+    {
+      "agent_label_original": "expected_absence_move_or_delete",
+      "display_label": "Move, replacement, or removal requested",
+      "checkbox_at_anchor": "checked",
+      "sample_n": 58,
+      "weighted_frame_percent": 15.161069907986933,
+      "weighted_within_class_percent": 81.62752606022251
+    },
+    {
+      "agent_label_original": "expected_absence_move_or_delete",
+      "display_label": "Move, replacement, or removal requested",
+      "checkbox_at_anchor": "unchecked",
+      "sample_n": 8,
+      "weighted_frame_percent": 2.1002680922071444,
+      "weighted_within_class_percent": 11.3078885243961
+    },
+    {
+      "agent_label_original": "expected_absence_move_or_delete",
+      "display_label": "Move, replacement, or removal requested",
+      "checkbox_at_anchor": "unknown",
+      "sample_n": 5,
+      "weighted_frame_percent": 1.3121391584809505,
+      "weighted_within_class_percent": 7.064585415381393
+    },
+    {
+      "agent_label_original": "non_file_reference",
+      "display_label": "Non-file reference",
+      "checkbox_at_anchor": "checked",
+      "sample_n": 56,
+      "weighted_frame_percent": 14.637059683232177,
+      "weighted_within_class_percent": 77.69550321809508
+    },
+    {
+      "agent_label_original": "non_file_reference",
+      "display_label": "Non-file reference",
+      "checkbox_at_anchor": "unchecked",
+      "sample_n": 9,
+      "weighted_frame_percent": 2.362977736782543,
+      "weighted_within_class_percent": 12.543007156197774
+    },
+    {
+      "agent_label_original": "non_file_reference",
+      "display_label": "Non-file reference",
+      "checkbox_at_anchor": "unknown",
+      "sample_n": 7,
+      "weighted_frame_percent": 1.8389675120277864,
+      "weighted_within_class_percent": 9.761489625707144
+    },
+    {
+      "agent_label_original": "external_repository_reference",
+      "display_label": "External repository",
+      "checkbox_at_anchor": "checked",
+      "sample_n": 25,
+      "weighted_frame_percent": 6.535332633276035,
+      "weighted_within_class_percent": 78.06661497194735
+    },
+    {
+      "agent_label_original": "external_repository_reference",
+      "display_label": "External repository",
+      "checkbox_at_anchor": "unchecked",
+      "sample_n": 2,
+      "weighted_frame_percent": 0.5254192891507962,
+      "weighted_within_class_percent": 6.276299562185882
+    },
+    {
+      "agent_label_original": "external_repository_reference",
+      "display_label": "External repository",
+      "checkbox_at_anchor": "unknown",
+      "sample_n": 5,
+      "weighted_frame_percent": 1.3107300940849107,
+      "weighted_within_class_percent": 15.657085465866775
+    },
+    {
+      "agent_label_original": "inaccessible_or_invalid",
+      "display_label": "Inaccessible or invalid",
+      "checkbox_at_anchor": "checked",
+      "sample_n": 0,
+      "weighted_frame_percent": 0.0,
+      "weighted_within_class_percent": 0.0
+    },
+    {
+      "agent_label_original": "inaccessible_or_invalid",
+      "display_label": "Inaccessible or invalid",
+      "checkbox_at_anchor": "unchecked",
+      "sample_n": 0,
+      "weighted_frame_percent": 0.0,
+      "weighted_within_class_percent": 0.0
+    },
+    {
+      "agent_label_original": "inaccessible_or_invalid",
+      "display_label": "Inaccessible or invalid",
+      "checkbox_at_anchor": "unknown",
+      "sample_n": 50,
+      "weighted_frame_percent": 13.091801232492665,
+      "weighted_within_class_percent": 100.0
+    },
+    {
+      "agent_label_original": "confirmed_missing_problematic",
+      "display_label": "Presumed pre-existing file absent",
+      "checkbox_at_anchor": "checked",
+      "sample_n": 9,
+      "weighted_frame_percent": 2.353114286010263,
+      "weighted_within_class_percent": 69.15750169236566
+    },
+    {
+      "agent_label_original": "confirmed_missing_problematic",
+      "display_label": "Presumed pre-existing file absent",
+      "checkbox_at_anchor": "unchecked",
+      "sample_n": 4,
+      "weighted_frame_percent": 1.0494295139055523,
+      "weighted_within_class_percent": 30.84249830763433
+    },
+    {
+      "agent_label_original": "confirmed_missing_problematic",
+      "display_label": "Presumed pre-existing file absent",
+      "checkbox_at_anchor": "unknown",
+      "sample_n": 0,
+      "weighted_frame_percent": 0.0,
+      "weighted_within_class_percent": 0.0
+    },
+    {
+      "agent_label_original": "confirmed_exists",
+      "display_label": "Confirmed exists",
+      "checkbox_at_anchor": "checked",
+      "sample_n": 8,
+      "weighted_frame_percent": 2.0904046414348656,
+      "weighted_within_class_percent": 61.46197678097574
+    },
+    {
+      "agent_label_original": "confirmed_exists",
+      "display_label": "Confirmed exists",
+      "checkbox_at_anchor": "unchecked",
+      "sample_n": 2,
+      "weighted_frame_percent": 0.5240102247547562,
+      "weighted_within_class_percent": 15.406923438882073
+    },
+    {
+      "agent_label_original": "confirmed_exists",
+      "display_label": "Confirmed exists",
+      "checkbox_at_anchor": "unknown",
+      "sample_n": 3,
+      "weighted_frame_percent": 0.7867198693301543,
+      "weighted_within_class_percent": 23.131099780142183
+    },
+    {
+      "agent_label_original": "ambiguous_reference",
+      "display_label": "Ambiguous reference",
+      "checkbox_at_anchor": "checked",
+      "sample_n": 0,
+      "weighted_frame_percent": 0.0,
+      "weighted_within_class_percent": 0
+    },
+    {
+      "agent_label_original": "ambiguous_reference",
+      "display_label": "Ambiguous reference",
+      "checkbox_at_anchor": "unchecked",
+      "sample_n": 0,
+      "weighted_frame_percent": 0.0,
+      "weighted_within_class_percent": 0
+    },
+    {
+      "agent_label_original": "ambiguous_reference",
+      "display_label": "Ambiguous reference",
+      "checkbox_at_anchor": "unknown",
+      "sample_n": 0,
+      "weighted_frame_percent": 0.0,
+      "weighted_within_class_percent": 0
+    }
+  ],
+  "creation_requested_by_checkbox": [
+    {
+      "agent_label_original": "expected_absence_create",
+      "display_label": "Creation requested",
+      "checkbox_at_anchor": "checked",
+      "sample_n": 47,
+      "weighted_frame_percent": 12.281127268429833,
+      "weighted_within_class_percent": 35.783590521542585
+    },
+    {
+      "agent_label_original": "expected_absence_create",
+      "display_label": "Creation requested",
+      "checkbox_at_anchor": "unchecked",
+      "sample_n": 70,
+      "weighted_frame_percent": 18.362902896753106,
+      "weighted_within_class_percent": 53.504094834469676
+    },
+    {
+      "agent_label_original": "expected_absence_create",
+      "display_label": "Creation requested",
+      "checkbox_at_anchor": "unknown",
+      "sample_n": 14,
+      "weighted_frame_percent": 3.676525959659533,
+      "weighted_within_class_percent": 10.712314643987746
+    }
+  ]
+}

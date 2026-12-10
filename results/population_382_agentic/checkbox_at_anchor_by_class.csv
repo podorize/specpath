@@ -1,0 +1,25 @@
+agent_label_original,display_label,checkbox_at_anchor,sample_n,weighted_frame_percent,weighted_within_class_percent
+expected_absence_create,Creation requested,checked,47,12.281127268429833,35.783590521542585
+expected_absence_create,Creation requested,unchecked,70,18.362902896753106,53.504094834469676
+expected_absence_create,Creation requested,unknown,14,3.676525959659533,10.712314643987746
+expected_absence_move_or_delete,"Move, replacement, or removal requested",checked,58,15.161069907986933,81.62752606022251
+expected_absence_move_or_delete,"Move, replacement, or removal requested",unchecked,8,2.1002680922071444,11.3078885243961
+expected_absence_move_or_delete,"Move, replacement, or removal requested",unknown,5,1.3121391584809505,7.064585415381393
+non_file_reference,Non-file reference,checked,56,14.637059683232177,77.69550321809508
+non_file_reference,Non-file reference,unchecked,9,2.362977736782543,12.543007156197774
+non_file_reference,Non-file reference,unknown,7,1.8389675120277864,9.761489625707144
+external_repository_reference,External repository,checked,25,6.535332633276035,78.06661497194735
+external_repository_reference,External repository,unchecked,2,0.5254192891507962,6.276299562185882
+external_repository_reference,External repository,unknown,5,1.3107300940849107,15.657085465866775
+inaccessible_or_invalid,Inaccessible or invalid,checked,0,0.0,0.0
+inaccessible_or_invalid,Inaccessible or invalid,unchecked,0,0.0,0.0
+inaccessible_or_invalid,Inaccessible or invalid,unknown,50,13.091801232492665,100.0
+confirmed_missing_problematic,Presumed pre-existing file absent,checked,9,2.353114286010263,69.15750169236566
+confirmed_missing_problematic,Presumed pre-existing file absent,unchecked,4,1.0494295139055523,30.84249830763433
+confirmed_missing_problematic,Presumed pre-existing file absent,unknown,0,0.0,0.0
+confirmed_exists,Confirmed exists,checked,8,2.0904046414348656,61.46197678097574
+confirmed_exists,Confirmed exists,unchecked,2,0.5240102247547562,15.406923438882073
+confirmed_exists,Confirmed exists,unknown,3,0.7867198693301543,23.131099780142183
+ambiguous_reference,Ambiguous reference,checked,0,0.0,0
+ambiguous_reference,Ambiguous reference,unchecked,0,0.0,0
+ambiguous_reference,Ambiguous reference,unknown,0,0.0,0

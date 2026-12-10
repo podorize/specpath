@@ -2,6 +2,7 @@
 \usepackage{cite}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{graphicx}
 \usepackage{url}
 \begin{document}
@@ -10,18 +11,18 @@
 \maketitle
 
 \begin{abstract}
-A path mentioned in a software task can be absent because it has yet to be created, was moved or deleted, belongs elsewhere, or names no file at all. SpecMine records 51,979 OpenSpec task-to-code references whose literal paths are absent at their reference commits, but does not distinguish these meanings. We introduce a rule-based classification framework and a 90-reference benchmark labeled independently by two human reviewers and reconciled by consensus (the Human Gold) to evaluate its application by an LLM-based classification agent with repository-investigation tools. After 82/90 agreement with the Human Gold ($\kappa=0.8782$), the agent classified a 382-reference probability sample with an approximately five-percentage-point maximum sampling margin at 95\% confidence. Agent-assigned estimates indicate that expected creation and expected move or deletion together account for 52.9\% of the absent-reference frame, showing that many absences are consistent with planned task evolution. Non-file and external-repository interpretations account for a further 27.2\%, while problematic absence accounts for 3.4\% and inaccessible or invalid cases for 13.1\%. Creation assignments are more frequent in open than completed tasks (49.2\% versus 26.6\%), a descriptive pattern consistent with more forward-looking work. These percentages describe agent-assigned interpretations. Their intervals capture sampling variation only and do not include classification error. We release the Human Gold, the probability-sampled agent-labeled dataset, the classification framework, and case-level provenance. A missing path alone does not establish a defect.
+A path mentioned in a software task may be absent because the task requests its creation, move, or removal, it belongs elsewhere, or it denotes no file. SpecMine records 51,979 OpenSpec task-to-code references whose literal paths are absent at their reference commits. We introduce an ordered eight-class framework and a 90-reference benchmark labeled by two human reviewers and reconciled by consensus (the Human Gold). An LLM-based classification agent agreed with the frozen Gold on 82/90 cases ($\kappa=0.8782$), then classified a 382-reference probability sample designed for an approximately five-percentage-point maximum sampling margin at 95\% confidence. Weighted agent-assigned shares are 34.3\% creation requested, 18.6\% move, replacement, or removal requested, 18.8\% non-file reference, 8.4\% external repository, 3.4\% presumed pre-existing file absent, and 13.1\% inaccessible or invalid. We additionally inspected task checkboxes in the reference-commit artifacts retained in the agent traces. Of 131 creation-request cases, 70 had unchecked tasks, 47 checked tasks, and 14 unverifiable checkboxes. The upstream \texttt{task\_done} field differed from the anchor checkbox in 33/298 verifiable cases. Thus a creation request alone cannot establish that an absence is expected at the anchor. These are agent-assigned interpretations; sampling intervals exclude classification error. We release the Gold, Silver, framework, checkbox audit, and case-level provenance. A missing path alone does not establish a defect.
 \end{abstract}
 \begin{IEEEkeywords}
 Spec-driven development, repository mining, traceability, human annotation, probability sampling.
 \end{IEEEkeywords}
 
 \section{Introduction}
-Consider two OpenSpec tasks that both cite a path missing from the repository at a particular commit. One asks to \emph{create} a test at that path; another asks to \emph{rewrite} a test presumed to exist. A path checker returns the same answer for both, although the first absence fits the task and the second may obstruct it. This distinction matters when specifications and tasks are used as links to code: a missing literal target is not necessarily a broken trace.
+Consider two OpenSpec tasks that both cite a path missing from the repository at a particular commit. One asks to \emph{create} a test at that path; another asks to \emph{rewrite} a test presumed to exist. A path checker returns the same answer for both, although the instructions differ. Whether the first absence fits the task also depends on whether creation was already marked complete. A missing literal target is therefore not necessarily a broken trace.
 
 The July 2026 SpecMine release collects 435,401 OpenSpec task-to-code references and records whether each extracted path exists at an anchoring commit~\cite{specmine2027}. Among them, 51,979 literal paths were recorded as absent. We ask: \emph{when a path cited in an OpenSpec task is absent at the reference commit, what does that absence permit one to conclude?} The question concerns the evidence available at that commit. It does not ask whether the file was later delivered or whether a developer erred.
 
-Our contribution is an ordered eight-class framework that interprets missing paths through occurrence, object type, repository scope, and task intent. We also release two datasets: the Human Gold (90 references labeled by two reviewers and reconciled by consensus) and a probability-sampled Silver set (382 agent-labeled references). Each Silver record includes supporting evidence and a task-status sampling weight indicating how many absent references it represents. These weights estimate agent-assigned class shares, not model confidence. The Gold measures benchmark agreement; the Silver estimates describe agent-assigned interpretations.
+Our contribution is an ordered eight-class framework that interprets missing paths through occurrence, object type, repository scope, and task wording. We release two datasets: the Human Gold (90 references labeled by two reviewers and reconciled by consensus) and a probability-sampled Silver set (382 agent-labeled references), with evidence and design weights for estimating agent-assigned shares. We also release a separate, exact-commit checkbox audit of the Silver cases. It places task instructions alongside recorded completion without changing the agent labels.
 
 \section{Background and Related Work}
 Requirements traceability connects intent to implementation, but links may be incomplete, stale, uncertain, or costly to maintain~\cite{gotel1994,ramesh2001,ruiz2023,charalampidou2021,ghabi2015,mader2012}. Assessing links requires more than a path string~\cite{sundaram2010}. Earlier work captured requirement--code links during development~\cite{delater2013}; SEOSS offers requirements, code history, and links for entire projects~\cite{rath2019}. Open-source feature requests also act as just-in-time requirements~\cite{heck2014}. Our focus is one OpenSpec path mention still absent at its anchor. Link-recovery methods, including LLM hybrids, seek candidate connections~\cite{nagata2026}; we classify the meaning of a missing literal target. Work on message--code inconsistency in agent-authored pull requests similarly checks natural-language claims against repository state~\cite{gong2026}.
@@ -44,25 +45,27 @@ Figure~\ref{fig:framework} shows the shared human/LLM procedure. Gate 1 asks whe
 \label{fig:framework}
 \end{figure*}
 
-Gate 3 tests whether the resolved local file is present in the exact Git tree, yielding \texttt{confirmed\_exists} if so. Only an absent local file reaches Gate 4. A request to add or generate the file supports \texttt{expected\_creation}; an instruction to rename, relocate, or remove it supports \texttt{expected\_move\_or\_deletion}. A task that requires an already existing file that is missing supports \texttt{confirmed\_missing\_problematic}. When text and commit evidence do not distinguish these, the framework abstains with \texttt{ambiguous}. Ordering matters: an apparent creation verb cannot override a demonstrated external scope, and an inaccessible commit cannot be treated as proof of absence.
+Gate 3 tests whether the resolved local file is present in the exact Git tree, yielding \texttt{confirmed\_exists} if so. Only an absent local file reaches Gate 4. A request to add or generate the file yields \emph{creation requested}; a request to rename, replace, or remove it yields \emph{move/replacement/removal requested}. A task that assumes a pre-existing local file yields \emph{presumed pre-existing file absent}. These are display names for the original, unchanged machine-readable labels. When evidence cannot distinguish classes, the framework abstains as ambiguous. Ordering matters: a creation verb cannot override demonstrated external scope, and an inaccessible commit cannot prove absence. Task completion is examined separately.
 
-Two Gold examples illustrate the decisive distinction. F001 requests a new test at \path{apps/server/src/db/__tests__/0010_summary_length_check.test.ts}; its absence at the anchor is consistent with planned creation. F061 asks to rewrite an existing \path{python/scripts/test_cl_buck.py}; because that file is absent at the anchor, the same mechanical signal instead points to a missing assumed dependency. The released case records preserve the task wording, commit, rationale, and source locations needed to revisit these decisions.
+Two Gold examples illustrate the distinction. F001 requests a new test at \path{apps/server/src/db/__tests__/0010_summary_length_check.test.ts}; F061 asks to rewrite a presumed existing \path{python/scripts/test_cl_buck.py}. Both paths are absent at the anchor, but their instructions differ. The case records preserve task wording, commit, rationale, and source locations.
 
 \subsection{Human Gold and LLM-based classification agent}
-The Human Gold covers 90 task-to-code references: 30 completed/existing controls, 30 completed/missing, and 30 open/missing, all from different repositories. Reviewer 1 (R1) and Reviewer 2 (R2) independently labeled the references and initially agreed on 83/90 labels (Cohen's $\kappa=0.8935$)~\cite{cohen1960}; seven disagreements were resolved by consensus. We incorporated these decisions and froze the Human Gold before comparing the agent responses. The final set contains three \texttt{confirmed\_missing\_problematic} cases. Its balanced design supports method evaluation, not prevalence estimation.
+The Human Gold covers 90 task-to-code references: 30 completed/existing controls, 30 completed/missing, and 30 open/missing, all from different repositories. Reviewer 1 (R1) and Reviewer 2 (R2) independently labeled the references and initially agreed on 83/90 labels (Cohen's $\kappa=0.8935$)~\cite{cohen1960}; seven disagreements were resolved by consensus. We froze the Gold before comparing agent responses. Three cases presume a pre-existing file that is absent. The balanced design supports method evaluation, not prevalence estimation.
 
-GPT-6.1 Sol was instructed to apply the fixed framework and return one of eight structured labels with a rationale. Read-only repository tools let it inspect the complete task artifact, other files and paths, and history through the anchor commit; GitHub search helped locate repositories. Human labels, reviewer notes, and the mechanical existence flag were omitted from its starting inputs. Current web content did not replace commit evidence. The human Gold served to evaluate and calibrate this framework-aligned operating procedure before its use at scale. The rule set was finalized before the reported responses were evaluated. On the frozen Gold, the agent agreed on 82/90 cases ($\kappa=0.8782$), including 52/60 originally absent cases ($\kappa=0.8006$). It identified one of the three Gold cases labeled problematic and called the other two expected move or deletion. Thus the benchmark's observed problematic-class sensitivity is 1/3, too few cases to estimate its population sensitivity or the Silver error rate. Given the high overall benchmark agreement, we then used the agent as the measurement instrument for the probability sample; all population results therefore estimate agent-assigned interpretations.
+GPT-6.1 Sol applied the fixed framework and returned one of eight structured labels with a rationale. Read-only repository tools let it inspect the task artifact, other files, and history through the anchor; GitHub search aided discovery. Human labels, reviewer notes, and the mechanical existence flag were omitted from its inputs. Current web content did not replace commit evidence. The Gold evaluated and calibrated the procedure; its rule set was finalized before the reported responses were evaluated. The agent agreed on 82/90 Gold cases ($\kappa=0.8782$), including 52/60 originally absent cases ($\kappa=0.8006$). It identified one of three presumed-pre-existing-file cases and called the other two move/replacement/removal requests. This 1/3 class sensitivity is too unstable to estimate population sensitivity or Silver error. We then used the agent on the probability sample; its results estimate agent-assigned interpretations.
 
 \subsection{Probability sample and estimand}
 Before classification, we selected 382 references from the finite frame of 51,979 mechanically absent references. This was the smallest integer sample meeting an approximately five-percentage-point worst-case margin of error at 95\% confidence, using a conservative population proportion of 0.5 and a finite-population correction. This target concerns sampling precision, not classification accuracy.
 
-We stratified the frame by task status and sampled before semantic investigation: 130 references from 17,752 open-task references and 252 from 34,227 completed-task references. Selection used a pre-evidence random rank within each stratum. No predicted class, access result, or evidence outcome influenced inclusion. The sample spans 296 repositories. Two sampled references also appear in the Gold; retaining them preserves the probability draw, and excluding them changes each estimated class share by less than 0.2 percentage points.
+We stratified the frame by SpecMine's \texttt{task\_done} field and sampled before semantic investigation: 130 references from 17,752 marked open and 252 from 34,227 marked completed. Selection used a pre-evidence random rank within each stratum. No predicted class, access result, or evidence outcome influenced inclusion. The sample spans 296 repositories.
 
 Each sampled reference receives a design weight equal to the size of its population stratum divided by the number sampled from that stratum. Thus, each sampled case represents a known number of references from the same task-status group. These weights are used to estimate the distribution of agent-assigned classes in the full absent-reference frame.
 
-For example, the agent assigned expected creation to 64 of 130 open references (49.2\%) and 67 of 252 completed references (26.6\%). After weighting these two stratum-specific proportions by their population sizes, the estimated overall share is 34.3\%.
+For example, the agent assigned creation requested to 64 of 130 source-open references (49.2\%) and 67 of 252 source-completed references (26.6\%). Weighting these stratum-specific proportions by population size yields 34.3\% overall. These source statuses are not assumed to equal the checkbox at the anchor commit.
 
 The estimand is the finite-frame proportion assigned to each class by the agent. Inaccessible and invalid cases remain in the denominator. The approximate Table~\ref{tab:dist} intervals use weighted Wilson scores with an effective sample size and describe sampling variation only; they do not include classification error, frame error, or uncertainty about whether the agent's labels are correct human interpretations.
+
+In a post hoc analysis, we extracted the naming task's checkbox from each exact-commit task artifact retained in the agent traces. We assigned checked or unchecked only when the path could be linked to a single checkbox state in the same task block. Unavailable artifacts, unlinked mentions, and conflicting occurrences remained unknown. We crossed this new variable with the unchanged agent labels using the original design weights; the released audit records each decision and line number.
 
 \section{Results}
 \subsection{Class distribution in the absent-reference frame}
@@ -76,70 +79,73 @@ Every sampled case has one structured label and an investigative trace. The agen
 \toprule
 \textbf{Interpretation} & \textbf{Cases} & \textbf{Estimate [95\% interval]}\\
 \midrule
-Expected creation & 131 & 34.3\% [29.7, 39.2]\\
-Expected move or deletion & 71 & 18.6\% [15.0, 22.8]\\
+Creation requested & 131 & 34.3\% [29.7, 39.2]\\
+Move/replacement/removal requested & 71 & 18.6\% [15.0, 22.8]\\
 Non-file reference & 72 & 18.8\% [15.2, 23.1]\\
 External repository & 32 & 8.4\% [6.0, 11.6]\\
 Inaccessible or invalid & 50 & 13.1\% [10.1, 16.8]\\
-Confirmed problematic absence & 13 & 3.4\% [2.0, 5.7]\\
+Presumed pre-existing file absent & 13 & 3.4\% [2.0, 5.7]\\
 Confirmed exists & 13 & 3.4\% [2.0, 5.7]\\
 Ambiguous & 0 & 0.0\% [0.0, 1.0]\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Expected creation is the largest agent-assigned category at 34.3\%. Its estimated share exceeds non-file by 15.5 points and move/deletion by 15.7 points; exploratory difference intervals are [8.5, 22.5] and [8.8, 22.7] points, respectively. Non-file and move/deletion are nearly tied: their difference is 0.3 points, interval [-5.9, 6.4]. Together, expected creation and move/deletion comprise 52.9\% (interval [47.9, 57.9]); thus even a strict majority of agent assignments is not resolved by sampling alone. Non-file and external scope together account for 27.2\%.
+Creation requested is the largest agent-assigned category at 34.3\%. Its estimated share exceeds non-file by 15.5 points and move/replacement/removal requested by 15.7 points; exploratory difference intervals are [8.5, 22.5] and [8.8, 22.7] points. Non-file and move/replacement/removal are nearly tied: their difference is 0.3 points, interval [-5.9, 6.4]. The two task-action categories comprise 52.9\% (interval [47.9, 57.9]); this does not establish that the absent files were expected to be absent at the anchor. Non-file and external scope together account for 27.2\%.
 
-The agent labeled 13 cases (3.4\%) as problematic. This small agent-assigned share cannot be read as a reliable defect prevalence: two of the three problematic Gold examples were missed, and the error rate for the sampled cases is unknown. Another 50 cases (13.1\%) were inaccessible or invalid, so their underlying semantic mix is not observed. There were no ambiguous outputs under the fixed rule; this describes the agent's decisions, not proof that the population contains no genuinely ambiguous cases.
+The agent labeled 13 cases (3.4\%) as presuming a pre-existing file. This is neither an observed defect rate nor a reliable sensitivity-adjusted estimate: the agent missed two of three such Gold cases, and Silver label error is unknown. Another 50 cases (13.1\%) were inaccessible or invalid. There were no ambiguous outputs under the fixed rule; this does not prove that the frame contains no ambiguous cases.
 
-\subsection{Task status as context}
-Creation labels occur in 64/130 open cases (49.2\%) and 67/252 completed cases (26.6\%), a 22.6-point open-minus-completed difference (exploratory interval [12.5, 32.8]). Move/deletion labels occur in 11.5\% of open and 22.2\% of completed cases (difference -10.7 points, interval [-18.2, -3.2]). The direction fits a simple task-life-cycle interpretation, yet these are cross-sectional, unadjusted contrasts of model labels. We do not observe a path moving through states, and task status need not cause either interpretation.
+\subsection{Task checkbox at the reference commit}
+The source \texttt{task\_done} field used for sampling need not describe the checkbox in the anchored task artifact. We could link the cited path to a single checkbox state in 298/382 trace excerpts: 203 checked and 95 unchecked. The other 84 remain unknown; this includes 50 inaccessible or invalid cases. Among the 298, the source field disagreed with the anchor checkbox in 33. Treating source status as anchor status would therefore misstate observed completion for these references.
 
-Table~\ref{tab:status} shows higher non-file (21.4\% versus 13.8\%) and external-repository (9.9\% versus 5.4\%) shares in completed than open tasks. Problematic labels are rare in both (3.6\% versus 3.1\%), making this contrast particularly vulnerable to label error. Inaccessible or invalid cases occur in both groups. Table~\ref{tab:dist} weights these strata by their population sizes.
+Table~\ref{tab:status} crosses the unchanged agent labels with anchor checkboxes. For creation requested, 70/131 tasks are unchecked, 47 checked, and 14 unknown. With the original weights, these account for 18.4\%, 12.3\%, and 3.7\% of the absent-reference frame, summing to the original 34.3\%. The checked cases deserve closer inspection: a completed creation request and an absent literal path are in tension, but neither observation alone proves failed implementation. Checkbox state is not a new semantic label.
 
 \begin{table}[t]
-\caption{Agent-assigned classes by task status. Percentages use the 130 open or 252 completed sampled references as their denominators.}
+\caption{Agent class by anchor checkbox (sample counts). Unknown includes unavailable and unmatched tasks.}
 \label{tab:status}
 \centering\scriptsize
-\begin{tabular}{p{3.30cm}rr}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}rrr}
 \toprule
-\textbf{Interpretation} & \textbf{Open} & \textbf{Completed}\\
+\textbf{Interpretation} & \textbf{Checked} & \textbf{Unchecked} & \textbf{Unknown}\\
 \midrule
-Expected creation & 49.2\% & 26.6\%\\
-Expected move or deletion & 11.5\% & 22.2\%\\
-Non-file reference & 13.8\% & 21.4\%\\
-External repository & 5.4\% & 9.9\%\\
-Inaccessible or invalid & 14.6\% & 12.3\%\\
-Confirmed problematic absence & 3.1\% & 3.6\%\\
-Confirmed exists & 2.3\% & 4.0\%\\
-Ambiguous & 0.0\% & 0.0\%\\
+Creation requested & 47 & 70 & 14\\
+Move/removal requested & 58 & 8 & 5\\
+Non-file reference & 56 & 9 & 7\\
+External repository & 25 & 2 & 5\\
+Inaccessible or invalid & 0 & 0 & 50\\
+Presumed pre-existing file absent & 9 & 4 & 0\\
+Confirmed exists & 8 & 2 & 3\\
+Ambiguous & 0 & 0 & 0\\
+\midrule
+Total & 203 & 95 & 84\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Discussion}
-Mechanical absence means a resolver did not find a literal path in a Git tree. Repository scope, object type, and task language may instead indicate planned creation or removal, an external target, or a missing assumed dependency. The F001/F061 pair shows why an alert should expose the anchoring commit and decisive framework evidence before calling a missing path a defect.
+Mechanical absence means a resolver did not find a literal path in a Git tree. Repository scope, object type, and task wording distinguish requests to create or move code, external targets, and presumed dependencies. The anchor checkbox adds a different fact: whether the task was marked complete in that snapshot. The F001/F061 pair shows why an alert should expose both the instruction and its commit-aligned evidence before suggesting a defect.
 
-Gold evaluates the procedure through two-reviewer consensus but, as a balanced set, cannot estimate prevalence. Silver retains probability selection, weights, agent label, rationale, and repository investigation to estimate agent-assigned interpretations in the target frame.
+Gold evaluates agreement with two-reviewer consensus but cannot estimate prevalence. Silver retains selection weights, agent labels, rationales, and repository evidence for frame-level estimates.
 
-\emph{What can a missing-path alert say?} Expected creation or move/deletion relates the task to the anchor without showing that the change occurred later. Non-file or external labels indicate that the local file check targeted the wrong object or repository. A problematic label identifies an absent local file on which the task appears to rely: it warrants investigation, not a defect verdict. Inaccessible or ambiguous labels mark evidence limits. Alerts should report the decisive gate and source rather than one binary ``broken reference'' count.
+\emph{What can a missing-path alert say?} A creation request with an unchecked anchor task is consistent with pending work. A checked creation request with an absent path warrants investigation, but may reflect a rename, alternate implementation, or stale checkbox. A presumed pre-existing file absent at the anchor likewise warrants inspection without proving a defect. Non-file and external labels point to a different object or repository; inaccessible and ambiguous labels mark evidence limits. Alerts should report the decisive rule, checkbox state, and source rather than one binary ``broken reference'' count.
 
-\emph{Why keep the whole probability sample?} Dropping inaccessible cases would estimate the class mix only among inspectable cases: creation is 34.3\% of all 382 references but 39.5\% of the 332 semantically classifiable cases. This conditional share cannot replace the frame estimate. Selecting extra rare problematic cases could aid their study but would alter the design for overall class shares. We retain the pre-evidence draw and interpret rare classes cautiously.
+\emph{Why keep the whole sample?} Excluding inaccessible cases would estimate the mix among inspectable cases: creation is 34.3\% of all references but 39.5\% of 332 semantically classifiable cases. The conditional share cannot replace the frame estimate. Adding rare presumed-dependency cases would also change the design. We retain the pre-evidence draw.
 
 \section{Threats to Validity}
-\emph{Construct and measurement.} The eight outcomes depend on task wording and available repository evidence; neither proves developer intent beyond the record. The Gold has only three problematic cases, and its 82/90 agreement does not directly measure misclassification of the 382 Silver labels. Inaccessible and invalid cases may hide another class mix. Human and LLM investigations may differ in what repository material was reachable, despite the shared exact-commit rule.
+\emph{Construct and measurement.} Task wording and repository evidence do not prove developer intent. Gold has only three presumed-dependency cases; its 82/90 agreement does not measure Silver-label error. Inaccessible cases may hide other classes. Human and agent access to repository material may differ despite the exact-commit rule.
 
-Errors have asymmetric consequences: missing a problematic case can understate reliance on absent files, whereas calling expected creation problematic creates a false alarm. Overall agreement can mask both errors. With only three problematic Gold cases, observed sensitivity of 1/3 is too unstable to correct the Silver shares.
+Missing a presumed dependency can understate reliance on absent files; mislabeling a creation request can create a false alarm. Overall agreement masks these errors. Sensitivity of 1/3 on three Gold cases cannot correct Silver shares.
 
 \emph{Sampling and inference.} SpecMine's extraction and resolver define the frame, so omitted or incorrectly parsed references lie outside our estimates. The selected units are references, potentially clustered within repositories; intervals target reference shares in this finite frame, not repository shares or future OpenSpec populations. The approximate intervals and exploratory contrasts omit model error and multiple-comparison adjustment. The Gold's balanced design likewise precludes a Gold prevalence estimate.
 
-Status contrasts are observational and unadjusted for repository, language, maturity, or task wording; neither status nor the anchor reveals later implementation. Reference-level inference cannot establish repository- or file-level shares.
+The post hoc checkbox audit uses retained excerpts, lacks independent human validation, and leaves 84 cases unknown. Checkboxes may be stale; implementation may use another path. The 33 source/anchor mismatches do not prove source-data errors. Joint contrasts are unadjusted, and reference-level inference does not yield repository- or file-level shares.
 
 \section{Ethical Considerations}
 Public repository material is retained with commit provenance; incidental personal strings in the review archive are replaced with documented placeholders. The Silver should be used as an auditable research measurement, not as 382 human-verified facts or a score of developer quality. False negative problematic labels are especially consequential for any automated defect alert.
 
 \section{Conclusion and Data Availability}
-The Human Gold evaluated and calibrated the agent before it classified the 382-reference probability sample. Weighted estimates describe the agent's interpretations in the SpecMine absent-reference frame; expected creation is most common, especially in open tasks. The released framework, Gold, Silver, and provenance enable audit~\cite{artifact}. The anonymous replication package is available at \url{https://anonymous.4open.science/r/specpath-msr2027-review-artifact-5668/}. A missing path proves neither a defect nor completed implementation. Future work can enlarge the fixed-procedure sample to narrow sampling intervals, not label error, and inspect later commits for anticipated creation, moves, replacements, or deletions.
+Gold evaluated the agent before its 382-reference probability sample. Weighted estimates describe agent-assigned interpretations; creation requested is most common, yet 47/131 such tasks are checked at the anchor. The framework, Gold, Silver, audit, and provenance are available at \url{https://anonymous.4open.science/r/specpath-msr2027-review-artifact-5668/}~\cite{artifact}. A missing path proves neither a defect nor implementation. Future work can enlarge the sample to narrow sampling intervals, not label error, and inspect later commits for actual changes.
 
 \section{Use of Artificial Intelligence}
 Generative AI helped organize research materials and workflows, develop the LLM-based classification agent, and edit the manuscript. The agent assigned the Silver labels used in our estimates. The authors made all methodological and editorial decisions and take full responsibility for the paper's analyses, citations, and conclusions.

@@ -3,7 +3,9 @@
 The official source is `main.tex`, with
 `references.bib`. It uses the IEEE conference
 class, anonymous authorship, a 90-case human Gold, and a 382-reference
-probability sample. The editable figure is
+probability sample. It also reports the separate, post hoc checkbox audit at
+the reference commits; that analysis does not change the frozen labels or
+sampling weights. The editable figure is
 `figures/decision_flow_compact.svg`.
 
 The [official challenge call](https://2027.msrconf.org/track/msr-2027-mining-challenge)

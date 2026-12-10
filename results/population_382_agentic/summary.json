@@ -4,7 +4,7 @@
   "sample_n": 382,
   "sample_repositories": 296,
   "confidence_level": 0.95,
-  "maximum_design_margin_of_error": 0.05002305824660837,
+  "maximum_design_margin_of_error": 0.04995705602723369,
   "weighted_distribution": {
     "confirmed_exists": {
       "sample_count": 13,
