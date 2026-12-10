@@ -8,7 +8,7 @@
   "sample_repositories": 296,
   "confidence_level": 0.95,
   "conservative_population_proportion": 0.5,
-  "finite_population_maximum_margin_of_error": 0.05002305824660837,
+  "finite_population_maximum_margin_of_error": 0.04995705602723369,
   "sampling_seed": 20261104,
   "pre_evidence_ranking_source_sha256": "09048574d5a0e8aea3ca8f300505d6ebc839f4d24772d84b2eda6e37e891160b",
   "selection_rule": "First 130 open_missing and first 252 completed_missing references by pre-evidence random rank within task-status strata.",
