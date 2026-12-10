@@ -59,7 +59,7 @@ No label, access result, or class quota affected selection. Each case uses
 weight N_h/n_h. Population proportions are weighted by the two stratum
 shares. Inaccessible/invalid remains in the primary denominator.
 
-The approximate 95% worst-case finite-population margin is 5.002 percentage
+The approximate 95% worst-case finite-population margin is 4.996 percentage
 points for an overall proportion around 0.5 under reference-level sampling.
 The published class intervals use an effective-sample-size Wilson
 approximation. They do not quantify LLM error, frame error, superpopulation
@@ -70,6 +70,25 @@ sampling variation only. The frozen 382-case execution protocol records the
 pre-run configuration, while this document records later analysis choices.
 The two development-overlap units remain in the primary sample and are
 excluded only in a sensitivity table.
+
+## Post hoc checkbox analysis
+
+The original agent labels are displayed as requests or assumptions where
+appropriate: `expected_absence_create` means creation requested in the task,
+`expected_absence_move_or_delete` means move/replacement/removal requested,
+and `confirmed_missing_problematic` means a presumed pre-existing file is
+absent. These are display names for the same frozen class IDs and do not
+change the Gold comparison or the original weighted distribution.
+
+For each of the 382 Silver cases, we inspect the checkbox of the task that
+cites the path in the exact-commit artifact preserved in the frozen trace.
+Only a uniquely linked task line or contiguous task block supports `checked`
+or `unchecked`; otherwise status is `unknown`. The source `task_done` value
+is compared separately and still defines the original sampling stratum and
+weight. This post hoc cross-analysis is exploratory. It does not reinterpret
+the agent outputs as human labels or infer successful implementation from a
+checkbox. Details and reproducible extraction rules are in
+`validation/checkbox_at_anchor_analysis.md`.
 
 The frozen sample manifest, model run manifest, 382 predictions, 382 traces,
 analysis code, and output tables are the provenance chain. A malformed first

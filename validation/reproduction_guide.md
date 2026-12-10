@@ -13,6 +13,8 @@ With Python 3.12+, `uv`, and the frozen `uv.lock`, run from the repository root:
 uv sync --frozen
 uv run --frozen python src/verify_population_sample_382.py
 uv run --frozen python src/analyze_population_382_agentic.py
+uv run --frozen python src/extract_anchor_checkboxes_382.py
+uv run --frozen python src/analyze_anchor_checkboxes_382.py
 ```
 
 The verifier checks the released sample's integrity, stratum ranks, and design
@@ -24,6 +26,14 @@ case-level traces; no API key or repository clone is needed. The 90-case
 comparison results and per-class tables are preserved under
 `results/90_agentic/` with the exact Gold CSV hash in
 its report.
+
+The last two commands reproduce the separate, post hoc analysis of the
+task checkbox at the exact reference commit from the frozen case traces.
+They regenerate `data/population_sample_382/specpath_checkbox_at_anchor_382.csv`
+and the `checkbox_at_anchor_*` result files. They do not alter the frozen
+sample, LLM predictions, Gold comparison, or original population estimates.
+See `validation/checkbox_at_anchor_analysis.md` for the conservative
+occurrence-to-checkbox matching rule and the `unknown` category.
 
 ## Frozen judge inputs
 
