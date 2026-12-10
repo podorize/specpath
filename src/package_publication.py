@@ -34,12 +34,14 @@ REPLICATION_FILES = [
     "validation/silver_382_run_protocol.md",
     "validation/llm_classification_prompt.md",
     "validation/classification_examples.md",
+    "validation/checkbox_at_anchor_analysis.md",
     "validation/llm_output_schema.json",
     "data/specpath_gold_human_90.csv",
     "data/specpath_gold_human_90_manifest.json",
     "data/interim/validation_final_90_en.csv",
     "data/population_sample_382/specpath_population_sample_382.csv",
     "data/population_sample_382/specpath_population_sample_382_manifest.json",
+    "data/population_sample_382/specpath_checkbox_at_anchor_382.csv",
     "outputs/90_agentic/predictions.jsonl",
     "outputs/90_agentic/frozen_manifest.json",
     "outputs/population_382_agentic/predictions.jsonl",
@@ -50,6 +52,8 @@ REPLICATION_FILES = [
     "src/run_openai_sol_90_agentic_v2.py",
     "src/analyze_population_382_agentic.py",
     "src/analyze_gold_comparison.py",
+    "src/extract_anchor_checkboxes_382.py",
+    "src/analyze_anchor_checkboxes_382.py",
     "src/redact_public_release.py",
 ]
 FORBIDDEN = (

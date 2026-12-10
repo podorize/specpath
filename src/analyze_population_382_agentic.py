@@ -348,7 +348,7 @@ def main() -> None:
         "sample_n": 382,
         "sample_repositories": int(frame.repo_name.nunique()),
         "confidence_level": 0.95,
-        "maximum_design_margin_of_error": 0.05002305824660837,
+        "maximum_design_margin_of_error": 0.04995705602723369,
         "weighted_distribution": {
             row.classification: {
                 "sample_count": int(row.sample_count),
@@ -430,11 +430,11 @@ def main() -> None:
         "",
         "## Exploratory distribution analysis",
         "",
-        "Expected lifecycle change (creation or move/deletion) accounts for 52.9% of weighted model labels (exploratory design-based 95% interval 47.9–57.9); a strict majority is not established even for model labels. Scope or non-file interpretations account for 27.2%, and inaccessible or ambiguous records for 13.1%. Confirmed existence after resolution and problematic absence each account for 3.4%. These groups form a partition of the full frame and keep inaccessible cases in the denominator.",
+        "Creation and move/replacement/removal requests account for 52.9% of weighted agent labels (exploratory design-based 95% interval 47.9–57.9). They describe task wording, not evidence that absence was expected at the anchor. Scope or non-file interpretations account for 27.2%, and inaccessible or ambiguous records for 13.1%. Confirmed existence and presumed pre-existing file absent each account for 3.4%. Inaccessible cases remain in the denominator.",
         "",
-        "Planned creation exceeds both non-file references and move/deletion by about 15.5 percentage points in model-assigned frame shares. Their exploratory design-based difference intervals are 8.5–22.5 and 8.8–22.7 percentage points, respectively. Non-file and move/deletion differ by only 0.3 points (interval −5.9 to 6.4), so sampling does not resolve their order.",
+        "Creation requested exceeds both non-file references and move/replacement/removal requested by about 15.5 percentage points in agent-assigned frame shares. Their exploratory design-based difference intervals are 8.5–22.5 and 8.8–22.7 percentage points, respectively. Non-file and move/replacement/removal differ by only 0.3 points (interval −5.9 to 6.4), so sampling does not resolve their order.",
         "",
-        "Among open tasks, the judge assigns expected creation to 49.2%, versus 26.6% among completed tasks: an open-minus-completed difference of 22.6 points (exploratory design-based interval 12.5–32.8). It assigns move/deletion to 11.5% versus 22.2%, respectively (difference −10.7 points; interval −18.2 to −3.2). These are cross-sectional contrasts of model labels, not observed transitions or causal effects. The intervals exclude model-label error and are not adjusted for multiple comparisons.",
+        "Among source-open tasks, the agent assigns creation requested to 49.2%, versus 26.6% among source-completed tasks: an open-minus-completed difference of 22.6 points (exploratory design-based interval 12.5–32.8). It assigns move/replacement/removal requested to 11.5% versus 22.2%, respectively (difference −10.7 points; interval −18.2 to −3.2). These are cross-sectional contrasts of agent labels and source status, not observed transitions or causal effects. The intervals exclude label error and are not adjusted for multiple comparisons.",
     ]
     lines += [
         "",
